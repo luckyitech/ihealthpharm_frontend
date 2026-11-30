@@ -182,9 +182,6 @@ SOFTWARE.
 angular-highcharts
 MIT
 
-angular-user-idle
-MIT
-
 bootstrap
 MIT
 The MIT License (MIT)
