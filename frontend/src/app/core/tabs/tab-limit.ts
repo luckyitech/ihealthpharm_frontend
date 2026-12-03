@@ -11,7 +11,7 @@
  * no server calls.
  */
 
-export const MAX_OPEN_TABS = 2;
+export const MAX_OPEN_TABS = 3;
 
 const STORAGE_KEY = 'openTabs';
 const HEARTBEAT_MS = 2000;
