@@ -7,6 +7,21 @@ import { HomeService } from '../home.service';
 import { ToastrService } from 'ngx-toastr';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
 import * as Highcharts from 'highcharts';
+// Commas between thousands, as the Total Monthly Sales chart sets it.
+Highcharts.setOptions({ lang: { thousandsSep: ',' } });
+
+// Bar labels in the Total Monthly Sales chart's style: 12.35K, 1.20M, 2.00B.
+export function shortAmount(y: number): string {
+  if (y >= 1000000000) {
+    return Highcharts.numberFormat(y / 1000000000, 2) + 'B';
+  } else if (y >= 1000000) {
+    return Highcharts.numberFormat(y / 1000000, 2) + 'M';
+  } else if (y >= 1000) {
+    return Highcharts.numberFormat(y / 1000, 2) + 'K';
+  }
+  return Highcharts.numberFormat(y, 0);
+}
+
 import { Ng4LoadingSpinnerService } from 'ng4-loading-spinner';
 import { DatePipe } from '@angular/common';
 
@@ -192,13 +207,13 @@ export class Dashboard2Component implements OnInit {
             yAxis: {
               min: 0,
               title: {
-                text: 'Sales in (Thousands)'
+                text: 'Sales (Amount)'
               }
             },
 
             tooltip: {
               /*  pointFormat: '<b>Sales in '+ new Date().getFullYear()+': {point.y:f} thousands</b>' */
-              pointFormat: '<b>Sales: {point.y:f} thousands</b>'
+              pointFormat: '<b>Sales: {point.y:,.0f}</b>'
             },
             credits: {
               enabled: false
@@ -212,7 +227,9 @@ export class Dashboard2Component implements OnInit {
                   rotation: -90,
                   color: '#FFFFFF',
                   align: 'right',
-                  format: '{point.y:.1f}', // one decimal
+                  formatter: function () {
+                    return shortAmount(this.y);
+                  },
                   y: 10, // 10 pixels down from the top
 
                   style: {

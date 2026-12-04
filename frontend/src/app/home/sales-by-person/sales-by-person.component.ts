@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { HomeService } from '../home.service';
 import * as Highcharts from 'highcharts';
+import { shortAmount } from '../dashboard2/dashboard2.component';
 
 @Component({
    selector: 'app-sales-by-person',
@@ -63,13 +64,13 @@ export class SalesByPersonComponent implements OnInit {
                   yAxis: {
                      min: 0,
                      title: {
-                        text: 'Sales in (Thousands)'
+                        text: 'Sales (Amount)'
                      }
                   },
 
                   tooltip: {
                      /*  pointFormat: '<b>Sales in '+ new Date().getFullYear()+': {point.y:f} thousands</b>' */
-                     pointFormat: '<b>Sales: {point.y:.1f} thousands</b>'
+                     pointFormat: '<b>Sales: {point.y:,.0f}</b>'
                   },
                   credits: {
                      enabled: false
@@ -86,7 +87,9 @@ export class SalesByPersonComponent implements OnInit {
                            rotation: -90,
                             
                            align: 'right',
-                           format: '{point.y:.1f}', // one decimal
+                           formatter: function () {
+                              return shortAmount(this.y);
+                           },
                            y: 10, // 10 pixels down from the top
 
                            style: {

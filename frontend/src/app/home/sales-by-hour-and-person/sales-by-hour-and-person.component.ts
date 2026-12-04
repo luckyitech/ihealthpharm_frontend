@@ -142,6 +142,12 @@ export class SalesByHourAndPersonComponent implements OnInit {
 
         },
         options: {
+          tooltips: {
+            callbacks: {
+              label: (item, data) => data.datasets[item.datasetIndex].label + ': '
+                + Number(item.yLabel).toLocaleString('en-US', { maximumFractionDigits: 0 })
+            }
+          },
 
           legend: {
             labels: {
@@ -156,11 +162,13 @@ export class SalesByHourAndPersonComponent implements OnInit {
               ticks: {
                 display: true,
                 beginAtZero: true,
+                // Full amounts with thousands separators, as on Total Monthly Sales.
+                callback: (value) => Number(value).toLocaleString('en-US', { maximumFractionDigits: 0 })
                 /*    fontColor: "white" */
               },
               scaleLabel: {
                 display: true,
-                labelString: 'Sales in (Thousands)'
+                labelString: 'Sales (Amount)'
               }
             }],
             xAxes: [{
