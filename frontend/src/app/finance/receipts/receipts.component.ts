@@ -85,13 +85,13 @@ export class ReceiptsComponent implements OnInit {
 
     this.accountReceivablesAccountGridOptions.rowModelType = 'infinite';
 
-    this.accountReceivablesGridOptions.isRowSelectable = function (rowNode) {
-      return rowNode.data ? rowNode.data.status == 'Not Approved' : false;
-    }
+    // An Approved Partially Paid receipt is already recorded. It can be ticked,
+    // but the tick moves to the Pending receipt holding that bill's balance.
+    this.accountReceivablesGridOptions.isRowSelectable = rowNode => this.canTickReceipt(rowNode);
+    this.accountReceivablesGridOptions.onRowSelected = event => this.tickBalanceInstead(event);
 
-    this.accountReceivablesAccountGridOptions.isRowSelectable = function (rowNode) {
-      return rowNode.data ? rowNode.data.status == 'Not Approved' : false;
-    }
+    this.accountReceivablesAccountGridOptions.isRowSelectable = rowNode => this.canTickReceipt(rowNode);
+    this.accountReceivablesAccountGridOptions.onRowSelected = event => this.tickBalanceInstead(event);
 
   }
   customer: string = 'N';
@@ -1607,6 +1607,38 @@ export class ReceiptsComponent implements OnInit {
 
 
   approvedRecords = [];
+
+  private isApprovedPartPayment(data): boolean {
+    return !!data && data.status == 'Approved' && data.paymentStatus == 'Partially Paid';
+  }
+
+  canTickReceipt(rowNode): boolean {
+    const data = rowNode.data;
+    return data ? data.status == 'Not Approved' || this.isApprovedPartPayment(data) : false;
+  }
+
+  // Ticking an Approved Partially Paid receipt ticks the Not Approved receipt(s)
+  // with the same Source Ref instead, so the balance is collected and saved once.
+  tickBalanceInstead(event) {
+    const node = event.node;
+    if (!node || !node.isSelected() || !this.isApprovedPartPayment(node.data)) {
+      return;
+    }
+    node.setSelected(false);
+    const sourceRef = node.data.sourceRef;
+    let found = 0;
+    event.api.forEachNode(other => {
+      if (other.data && other.data.status == 'Not Approved' && other.data.sourceRef == sourceRef) {
+        other.setSelected(true);
+        found++;
+      }
+    });
+    if (found == 0) {
+      this.toasterService.warning('No unpaid balance for ' + sourceRef + ' in this list. It may be paid already, or its Pending receipt is outside the dates.', '', {
+        timeOut: 5000
+      });
+    }
+  }
 
   onRoundOff(event: Event) {
     this.totalRoundOff = event['target']['value'];
