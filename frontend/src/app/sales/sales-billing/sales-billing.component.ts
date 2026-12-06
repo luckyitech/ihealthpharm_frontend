@@ -1611,7 +1611,11 @@ export class SalesBillingComponent implements OnInit {
                     })
                   }
                 }
+              } else {
+                this.reportItemsNotSaved(salesRes['result']['billCode']);
               }
+            }, () => {
+              this.reportItemsNotSaved(salesRes['result']['billCode']);
             });
             if (this.selectedPaymentStatus['name'] != 'Dummy Bill') {
               // console.log(salesRes);
@@ -1724,6 +1728,20 @@ export class SalesBillingComponent implements OnInit {
       }
     );
   }
+  /**
+   * The bill was saved but its item lines were not, so the stock was not
+   * deducted and the receipt would print empty. Until now this failed in
+   * silence: on 5 Dec 2026 staff retried for an hour and left 11 bills with
+   * no items. Say so plainly and keep the message up until it is closed.
+   */
+  private reportItemsNotSaved(billCode: string): void {
+    this.toasterService.error(
+      `Bill ${billCode} was saved WITHOUT its items: stock was not deducted and no receipt was printed. ` +
+      `Do not generate this bill again. Give the bill number to the administrator.`,
+      'Items NOT saved',
+      { disableTimeOut: true, closeButton: true, tapToDismiss: false });
+  }
+
   searchPreviousBillCode(event) {
     if (event['target']['value'] != "") {
       this.salesService.getPreviousBillCodeByKey(event['target']['value']).subscribe(previousBillCodeRes => {
