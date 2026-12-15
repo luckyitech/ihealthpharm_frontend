@@ -1377,6 +1377,19 @@ export class AddEmployeeComponent implements OnInit {
   }
 
   onEmployeeCredentialsInformationFormSubmit() {
+    // The access is saved for the employee saved on this screen. That employee is
+    // only remembered while the screen stays open: reopening it forgets them, and
+    // the server then refuses the login with no employee attached.
+    if (!this.recentEmployee || !this.recentEmployee['employeeId']) {
+      this.toasterService.warning(
+        'Save the employee first, or give an existing employee access from Edit Employee.',
+        'No employee selected', { timeOut: 8000 });
+      return;
+    }
+    // Set the employee again on every save: Cancel, and the reset after a
+    // successful save, clear it from these forms.
+    this.employeeCredentialsInformationForm.get('employee').setValue(this.recentEmployee);
+    this.employeePharmacyRoleInformationForm.get('employee').setValue(this.recentEmployee);
     this.employeePharmacyRoleInformationForm.get('pharmacyRolesModel').setValue(this.selectedPharmacyRoles);
     this.employeePharmacyRoleInformationForm.get('pharmacyModel').setValue(this.selectedUnMappedPharmacyNames);
     this.employeeAccessInformationForm.get('employee').setValue(this.recentEmployee);
