@@ -1,0 +1,62 @@
+# Builds the Angular frontend and commits the result to frontend/dist/angular,
+# which is what the servers copy at deployment (see the backend repo's deploy/README.md).
+# Runs on every push to deployment that touches the frontend source, or by hand.
+name: Build frontend
+
+on:
+  push:
+    branches: [deployment]
+    paths:
+      - 'frontend/**'
+      - '!frontend/dist/**'
+      - '.github/workflows/build-frontend.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-frontend-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      # Angular 8 was made for Node 10-12.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 12
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install packages
+        run: npm ci
+
+      - name: Build
+        run: |
+          rm -rf dist/angular
+          npx ng build --prod
+
+      # The servers serve the API from the same address as the screens, so the
+      # build must carry the relative address. git-deploy.ps1 checks the same thing.
+      - name: Check the API address in the build
+        run: |
+          grep -q 'this.url="/ihealthpharmservice/"' dist/angular/main-es2015.*.js
+
+      - name: Commit the build
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f -A dist/angular
+          if git diff --cached --quiet; then
+            echo "The build is unchanged; nothing to commit."
+          else
+            git commit -m "Rebuild dist for ${GITHUB_SHA::7}"
+            git push
+          fi
