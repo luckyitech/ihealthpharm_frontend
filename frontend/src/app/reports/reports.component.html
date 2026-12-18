@@ -1423,6 +1423,24 @@
                 {{opt}}
               </ng-option>
             </ng-select>
+            <!-- STOCK TAKE VALUE -->
+            <ng-select type="text" (keyup)="onItemNameSMPDKeyEnter($event)" [(ngModel)]="itemName"
+              *ngIf='x.columnName=="ITEM_NM" && reportDetails.reportCode=="STOCK_TAKE_VALUE"'
+              (change)="onSelectField($event,x.columnName,itemName || '')"
+              placeholder="Select {{x.fieldName}}" [searchable]="true">
+              <ng-option *ngFor="let opt of itemsDataSMPD" value="{{opt}}">
+                {{opt}}
+              </ng-option>
+            </ng-select>
+            <input type="text" class="form-control"
+              *ngIf='x.columnName=="RACK" && reportDetails.reportCode=="STOCK_TAKE_VALUE"'
+              (change)="onSelectField($event,x.columnName,$event.target.value.trim())" placeholder="Part of a rack name">
+            <div class="form-check pt-2"
+              *ngIf='x.columnName=="ONLY_DIFFERENCES" && reportDetails.reportCode=="STOCK_TAKE_VALUE"'>
+              <input type="checkbox" class="form-check-input" id="stockTakeValueOnlyDifferences"
+                (change)="onSelectField($event,x.columnName,$event.target.checked ? 'Y' : 'N')">
+              <label class="form-check-label" for="stockTakeValueOnlyDifferences">Leave out entries with no change</label>
+            </div>
             <!-- Item movement report -->
             <ng-select type="text" (keyup)="onItemNameSMPDKeyEnter($event)" [(ngModel)]="itemName"
               *ngIf=' x.columnName=="ITEM_NM" &&reportDetails.reportCode=="ITEM_MOVEMENT_REPORT"'

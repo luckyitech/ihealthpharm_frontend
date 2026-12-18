@@ -361,6 +361,7 @@ export class ReportsComponent implements OnInit {
           (obj['reportCode'] === "PURCHASE_PRICE_VALUE_FOR_CURRENT_STOCK" && this.permissions[37] != undefined && this.permissions[37]['activeS'] === 'Y') ||
           (obj['reportCode'] === "CURRENT_STOCK_WITH_SALES_PRICE_AND_MARGIN" && this.permissions[38] != undefined && this.permissions[38]['activeS'] === 'Y') ||
           (obj['reportCode'] === "STOCK_TAKE" && this.permissions[76] != undefined && this.permissions[76]['activeS'] === 'Y') ||
+          (obj['reportCode'] === "STOCK_TAKE_VALUE" && this.permissions[76] != undefined && this.permissions[76]['activeS'] === 'Y') ||
           (obj['reportCode'] === "STOCK_AUDIT_REPORT" && this.permissions[77] != undefined && this.permissions[77]['activeS'] === 'Y') ||
           (obj['reportCode'] === "STOCK_ITEMS_UPCOMING_EXPIRY" && this.permissions[80] != undefined && this.permissions[80]['activeS'] === 'Y') ||
           (obj['reportCode'] === "MINIMUM_STOCK_REORDER_LEVEL" && this.permissions[81] != undefined && this.permissions[81]['activeS'] === 'Y') ||
