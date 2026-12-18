@@ -807,7 +807,7 @@ export class ReportsComponent implements OnInit {
 
         for (let i of JSON.parse(this.reportDetails['reportHeader'])) {
 
-          this.columnDefs.push({
+          this.columnsUnderHeading(i.group).push({
             headerName: i.displayName,
             field: i.columnName,
             sortable: true,
@@ -1270,6 +1270,23 @@ export class ReportsComponent implements OnInit {
 
   periods: any = []
   periodObj: any
+
+  /**
+   * Where the next grid column goes: the grid itself, or, when the report gives
+   * the column a group, under that heading (started if the last one differs).
+   */
+  private columnsUnderHeading(group: string): any[] {
+    if (!group) {
+      return this.columnDefs;
+    }
+    const last = this.columnDefs[this.columnDefs.length - 1];
+    if (last && last.children && last.headerName === group) {
+      return last.children;
+    }
+    const heading = { headerName: group, marryChildren: true, children: [] };
+    this.columnDefs.push(heading);
+    return heading.children;
+  }
 
   onSelectField(event, columnName, selectedOption) {
 
