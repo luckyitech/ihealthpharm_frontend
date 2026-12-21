@@ -70,6 +70,20 @@
   background-color: #fff !important;
 }
 
+/* Expiry colours on the sales screen: background and text of the grid cell.
+   The colour key uses the background colour. Day limits are in expiry-colours.ts */
+$expiry-colours: (
+  "expiry-near": (#d32f2f, #fff),
+  "expiry-medium": (#ffa726, #000),
+  "expiry-far": (#2e7d32, #fff)
+);
+
+@each $class, $colours in $expiry-colours {
+  li.#{$class} {
+    color: nth($colours, 1);
+  }
+}
+
 .ag-theme-balham {
   .ag-header {
     color: $primary;
@@ -90,8 +104,11 @@
     background-color:rgb(150, 255, 140) !important;
   }
 
-  .expiry-stock-warning{
-    background-color:orange !important;
+  @each $class, $colours in $expiry-colours {
+    .ag-cell.#{$class} {
+      background-color: nth($colours, 1);
+      color: nth($colours, 2);
+    }
   }
 
   .alternative-medicine-warning{

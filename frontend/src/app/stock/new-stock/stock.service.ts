@@ -43,14 +43,14 @@ export class StockService {
     return this.http.get(this.url.url + 'get/uniquecodebyuniquecodename?uniqueCodeName=ST');
   }
 
-  public getStockDataByItemAndPharmacyIdCount(searchTerm, searchCode, pharmacyId) {
+  public getStockDataByItemAndPharmacyIdCount(searchTerm, searchCode, pharmacyId, includeZero) {
     return this.http.get(this.url.url + 'getstockbyitemandpharmacyidcountInEditStock?searchTerm=' + searchTerm + "&searchCode=" +
-      searchCode + "&pharmacyId=" + pharmacyId);
+      searchCode + "&pharmacyId=" + pharmacyId + "&includeZero=" + includeZero);
   }
 
-  public getStockDataByItemAndPharmacyId(searchTerm, searchCode, pharmacyId, pageNumber, pageSize) {
+  public getStockDataByItemAndPharmacyId(searchTerm, searchCode, pharmacyId, includeZero, pageNumber, pageSize) {
     return this.http.get(this.url.url + 'getstockbyitemandpharmacyidInEditStock?searchTerm=' + searchTerm + "&searchCode=" +
-      searchCode + "&pharmacyId=" + pharmacyId + "&pageNumber=" + pageNumber + "&pageSize=" + pageSize);
+      searchCode + "&pharmacyId=" + pharmacyId + "&includeZero=" + includeZero + "&pageNumber=" + pageNumber + "&pageSize=" + pageSize);
   }
 
   getMaxDiscount() {
