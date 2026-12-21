@@ -171,7 +171,7 @@ export class EditstockComponent implements OnInit {
   searchKey;
   stockSearchCodeArray: any[] = ["Item Name", "Item Code", "Description", "Generic Name", "Batch Number", "Barcode"];
   selectedStockSearchCode = "Item Name";
-  showZeroQuantity = false;
+  showOlderZero = false;
 
   rowCount = 0;
   pageNumber = 0;
@@ -396,7 +396,7 @@ export class EditstockComponent implements OnInit {
     getRows: (params: IGetRowsParams) => {
       this.spinnerService.show();
       this.stockService.getStockDataByItemAndPharmacyId(this.searchKey, this.selectedStockSearchCode, localStorage.getItem('pharmacyId'),
-        this.showZeroQuantity, this.pageNumber, 50).subscribe(data => {
+        this.showOlderZero, this.pageNumber, 50).subscribe(data => {
           params.successCallback(data['result'], this.rowCount)
           this.spinnerService.hide();
           if (data['responseStatus']['code'] === 200) {
@@ -429,7 +429,7 @@ export class EditstockComponent implements OnInit {
 
   getStockCountBySearch() {
     this.stockService.getStockDataByItemAndPharmacyIdCount(this.searchKey, this.selectedStockSearchCode, localStorage.getItem('pharmacyId'),
-      this.showZeroQuantity).subscribe(data => {
+      this.showOlderZero).subscribe(data => {
       if (data['responseStatus']['code'] === 200) {
         this.spinnerService.show();
         this.rowCount = data['result'];

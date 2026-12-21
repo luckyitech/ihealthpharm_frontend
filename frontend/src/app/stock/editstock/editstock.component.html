@@ -17,9 +17,9 @@
       <button id="editItembtnSearch" (click)="searchStock()"
         class="btn btn-primary no-left-border-radius">Search</button>
       <div class="custom-control custom-checkbox ml-3">
-        <input type="checkbox" class="custom-control-input" id="showZeroQuantity" [(ngModel)]="showZeroQuantity"
+        <input type="checkbox" class="custom-control-input" id="showOlderZero" [(ngModel)]="showOlderZero"
           (ngModelChange)="searchKey && searchStock()" [ngModelOptions]="{standalone:true}">
-        <label class="custom-control-label" for="showZeroQuantity">Show zero quantity</label>
+        <label class="custom-control-label" for="showOlderZero">Show older zero quantity</label>
       </div>
     </form>
   </div>
