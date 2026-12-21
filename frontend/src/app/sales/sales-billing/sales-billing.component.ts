@@ -2,6 +2,7 @@ import { forkJoin } from 'rxjs';
 import { Ng4LoadingSpinnerService } from 'ng4-loading-spinner';
 import { SalesModel } from './sales-model';
 import { SalesItemsModel } from './sales-items-model';
+import { EXPIRY_CELL_CLASS_RULES, EXPIRY_LEVELS } from './expiry-colours';
 import { DatePipe } from '@angular/common';
 import { NumericEditor } from 'src/app/core/numeric-editor.component';
 import { GridOptions, ColDef, IGetRowsParams } from 'ag-grid-community';
@@ -121,29 +122,6 @@ export class SalesBillingComponent implements OnInit {
     };
     this.stockGridOptions.columnDefs = this.stockColumDefs;
     this.stockGridOptions.rowData = [];
-
-    //highlighting stock going to expire in 3 months 
-      this.stockGridOptions.rowClassRules = {
-       /*"stock-expired-warning": function (params) {
-         var one_day = 1000 * 60 * 60 * 24;
-
-         var expiryDate = new Date(params.data.expiryDt != undefined ? params.data.expiryDt : new Date());
-         var present_date = new Date();
-         var result = Math.round((expiryDate.getTime() - present_date.getTime()) / (one_day)).toFixed(0);
-
-         return Number(result) <= 1;
-       },*/
-      /*"out-of-stock-warning": "data.quantity<=0",
-       "low-item-stock-warning": "data.quantity<=data.item.reOrderLevel",*/
-       "expiry-stock-warning": function (params) {
-         var one_day = 1000 * 60 * 60 * 24;
-         var expiryDate = new Date(params.data.expiryDt != undefined ? params.data.expiryDt : new Date());
-         var present_date = new Date();
-         var result = Math.round((expiryDate.getTime() - present_date.getTime()) / (one_day)).toFixed(0);
-
-         return Number(result) >=0 && Number(result) <= 90;
-       }
-     }; 
 
     this.getBillNumber();
     this.isRowSelectable = function (rowNode) {
@@ -509,7 +487,7 @@ export class SalesBillingComponent implements OnInit {
     { headerName: 'Strength', field: 'itemName.drugDose', sortable: true, filter: true, resizable: true, editable: true, suppressKeyboardEvent: this.suppressEnterItemName.bind(this), cellStyle: { 'border': '1px solid #BDC3C7' }, width: 120, pinned: 'left' },
     { headerName: 'Form', field: 'formulation.itemForm.form', sortable: true, resizable: true, filter: true, cellStyle: { 'border': '1px solid #BDC3C7' }, width: 90 },
     { headerName: 'Batch No', field: 'batchNo', sortable: true, filter: true, resizable: true, cellStyle: { 'border': '1px solid #BDC3C7' }, width: 100 },
-    { headerName: 'Expiry', field: 'expiryDate', sortable: true, filter: true, resizable: true, cellStyle: { 'border': '1px solid #BDC3C7' }, width: 100 },
+    { headerName: 'Expiry', field: 'expiryDate', cellClassRules: EXPIRY_CELL_CLASS_RULES, sortable: true, filter: true, resizable: true, cellStyle: { 'border': '1px solid #BDC3C7' }, width: 100 },
     {
       headerName: 'Qty', field: 'quantity', singleClickEdit: true, cellEditorFramework: NumericEditor, sortable: true, resizable: true, filter: true, editable: true, width: 80, pinned: 'left',
       valueGetter: function (params) {
@@ -740,7 +718,7 @@ export class SalesBillingComponent implements OnInit {
     { headerName: 'Manufacturer', field: 'item.manufacturer.name', sortable: true, filter: true, resizable: true, width: 150, cellStyle: { 'border': '1px solid #BDC3C7' } },
     { headerName: 'Formulation TAB/CAP etc', field: 'item.itemForm.formCode', sortable: true, filter: true, resizable: true, width: 100, cellStyle: { 'border': '1px solid #BDC3C7' } },
     { headerName: 'Batch No', field: 'batchNo', sortable: true, filter: true, resizable: true, width: 100, cellStyle: { 'border': '1px solid #BDC3C7' } },
-    { headerName: 'Expiry', field: 'expiryDt', sortable: true, filter: true, resizable: true, width: 100, cellStyle: { 'border': '1px solid #BDC3C7' } },
+    { headerName: 'Expiry', field: 'expiryDt', cellClassRules: EXPIRY_CELL_CLASS_RULES, sortable: true, filter: true, resizable: true, width: 100, cellStyle: { 'border': '1px solid #BDC3C7' } },
     { headerName: 'Margin %', field: 'margin', hide: true, sortable: true, filter: true, cellStyle: { 'border': '1px solid #BDC3C7' }, },
     { headerName: 'Supplier', field: 'supplier.name', hide: true, sortable: true, filter: true, resizable: true, width: 100, cellStyle: { 'border': '1px solid #BDC3C7' } },
     { headerName: 'On Hand Stock', field: 'quantity', sortable: true, filter: true, resizable: true, width: 100, cellStyle: { 'border': '1px solid #BDC3C7' } },
@@ -779,6 +757,7 @@ export class SalesBillingComponent implements OnInit {
   itemsArray: any[] = [];
   suppliersArray: any[] = [];
   batchNumbersArray: any[] = [];
+  expiryLevels = EXPIRY_LEVELS;
   searchTermsArray: any[] = ["Item Name", "Item Code", "Description", "Generic Name", "Batch Number","Barcode"];
   // dropdown selected data
 

@@ -815,11 +815,7 @@
             <!-- (gridSizeChanged)="onGridSizeChanged($event)" -->
           </div>
           <ul class="tabs" id="menu">
-            <li style="list-style-type: square;color: red;">Expired</li>
-            <li style="list-style-type: square;color: blue;">Out of stock</li>
-            <li style="list-style-type: square;color: rgb(150, 255, 140);">Low items Stock</li>
-            <li style="list-style-type: square;color: orange;">Expired soon </li>
-            <li style="list-style-type: square;color: green;">Alternative Medicine</li>
+            <li *ngFor="let level of expiryLevels" [ngClass]="level.cssClass">{{level.label}}</li>
           </ul>
           <div class="col-sm-12 text-center pt-3">
             <button type="button" data-dismiss="modal"
