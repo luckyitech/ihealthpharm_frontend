@@ -3,6 +3,7 @@ import { Ng4LoadingSpinnerService } from 'ng4-loading-spinner';
 import { SalesModel } from './sales-model';
 import { SalesItemsModel } from './sales-items-model';
 import { EXPIRY_CELL_CLASS_RULES, EXPIRY_LEVELS } from './expiry-colours';
+import { isDdaItem, missingDdaDetail } from './dda-sale';
 import { DatePipe } from '@angular/common';
 import { NumericEditor } from 'src/app/core/numeric-editor.component';
 import { GridOptions, ColDef, IGetRowsParams } from 'ag-grid-community';
@@ -302,7 +303,6 @@ export class SalesBillingComponent implements OnInit {
   paidAmount: any = 0;
   balance: any = 0;
   totalVAT: any = 0;
-  narcoticDrugCount = 0;
   speciality;
   editedSalesRecord;
   public rowClassRules;
@@ -854,6 +854,44 @@ export class SalesBillingComponent implements OnInit {
     salesCreditRefNo: new FormControl()
   };
 
+  ddaForm = new FormGroup({
+    patientName: new FormControl(),
+    doctorName: new FormControl(),
+    prescriptionReceived: new FormControl()
+  });
+
+  /** Items on the bill, from the grid, so a deleted line stops counting. */
+  private billItems(): object[] {
+    const items = [];
+    if (this.itemGridOptions.api) {
+      this.itemGridOptions.api.forEachNode(node => {
+        if (node.data['itemName']) {
+          items.push(node.data['itemName']);
+        }
+      });
+    }
+    return items;
+  }
+
+  get ddaItemNames(): string {
+    return this.billItems().filter(isDdaItem).map(item => item['itemName']).join(', ');
+  }
+
+  /** A saved DDA record is shown but not changed. */
+  private loadDdaDetails(billId: number): void {
+    this.salesService.getDdaDispensing(billId).subscribe(res => {
+      if (res['result']) {
+        this.ddaForm.patchValue(res['result']);
+        this.ddaForm.disable();
+      }
+    });
+  }
+
+  private resetDdaDetails(): void {
+    this.ddaForm.reset();
+    this.ddaForm.enable();
+  }
+
   selectedPrescriptionImage: File;
   prescriptionForm: FormGroup;
   prescriptionFormValidation = {
@@ -1331,6 +1369,13 @@ export class SalesBillingComponent implements OnInit {
       }
     }
 
+    const ddaDetails = this.ddaForm.getRawValue();
+    const missingDda = missingDdaDetail(this.billItems(), this.selectedPaymentStatus['name'], ddaDetails);
+    if (missingDda) {
+      this.toasterService.warning(missingDda, 'DDA Drug On This Bill', { timeOut: 5000 });
+      return;
+    }
+
     let payload = Object.assign({}, this.salesBillingForm.value);
     payload['lastUpdateUser'] = localStorage.getItem('id');
     payload['createdUser'] = localStorage.getItem('id');
@@ -1382,6 +1427,9 @@ export class SalesBillingComponent implements OnInit {
     if (this.selectedSalesRecord != null && this.selectedSalesRecord != undefined && this.editScreen) {
       this.payload['billId'] = this.selectedSalesRecord['billId'];
     }
+
+    this.payload['itemIds'] = this.billItems().map(item => item['itemId']);
+    this.payload['ddaDispensing'] = ddaDetails;
 
     this.saveSales(this.payload);
 
@@ -2361,6 +2409,7 @@ export class SalesBillingComponent implements OnInit {
 
     this.salesItemsForm.reset();
     this.prescriptionForm.reset();
+    this.resetDdaDetails();
 
 
     this.cashCheckbox = false;
@@ -2414,7 +2463,6 @@ export class SalesBillingComponent implements OnInit {
     this.paidAmount = 0;
     this.balance = 0;
     this.totalVAT = 0;
-    this.narcoticDrugCount = 0;
     this.speciality = undefined;
     this.totalQty = 0;
     this.roundOff = undefined;
@@ -2483,6 +2531,7 @@ export class SalesBillingComponent implements OnInit {
 
     this.salesItemsForm.reset();
     this.prescriptionForm.reset();
+    this.resetDdaDetails();
 
 
     this.cashCheckbox = false;
@@ -2538,7 +2587,6 @@ export class SalesBillingComponent implements OnInit {
     this.paidAmount = 0;
     this.balance = 0;
     this.totalVAT = 0;
-    this.narcoticDrugCount = 0;
     this.speciality = undefined;
     this.totalQty = 0;
     this.roundOff = undefined;
@@ -2679,15 +2727,6 @@ export class SalesBillingComponent implements OnInit {
 
               console.log(salesItem)
               this.salesItemModelsArray.push(salesItem);
-              if (data['item']['scheduleCode']) {
-                if (data['item']['scheduleCode']['scheduleCategoryCode'] == 'X') {
-                  this.narcoticDrugCount++;
-
-                  this.salesBillingForm.get('customerModel').markAsTouched();
-                  this.salesBillingForm.get('customerModel').setErrors(Validators.required)
-
-                }
-              }
 
 
               /* data.forEach(rowData => {
@@ -2812,15 +2851,6 @@ export class SalesBillingComponent implements OnInit {
       salesItem['itemtotalAmount'] = 0;
 
       this.salesItemModelsArray.push(salesItem);
-      if (data['item']['scheduleCode']) {
-        if (data['item']['scheduleCode']['scheduleCategoryCode'] == 'X') {
-          this.narcoticDrugCount++;
-
-          this.salesBillingForm.get('customerModel').markAsTouched();
-          this.salesBillingForm.get('customerModel').setErrors(Validators.required)
-
-        }
-      }
     })
 
     /* data.forEach(rowData => {
@@ -3564,6 +3594,7 @@ export class SalesBillingComponent implements OnInit {
     this.editedSalesRecord = selectedStockRow;
 
     this.selectedSalesRecord = selectedStockRow;
+    this.loadDdaDetails(selectedStockRow['billId']);
 
     this.selectedPaymentStatus = { name: this.selectedSalesRecord['paymentStatus'] };
     //console.log(this.selectedPaymentStatus)
@@ -3737,12 +3768,6 @@ export class SalesBillingComponent implements OnInit {
         salesItem['pnl'] = data['pnl'];
 
         this.salesItemModelsArray.push(salesItem);
-        if (data['itemsModel']['scheduleCode']['scheduleCategoryCode'] == 'X') {
-          this.narcoticDrugCount++;
-          this.salesBillingForm.get('customerModel').markAsTouched();
-          this.salesBillingForm.get('customerModel').setErrors(Validators.required)
-
-        }
       })
 
       this.itemGridOptions.rowData = this.salesItemModelsArray;

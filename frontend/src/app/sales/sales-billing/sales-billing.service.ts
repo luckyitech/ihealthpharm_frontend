@@ -104,6 +104,10 @@ export class SalesBillingService {
     return this.http.post(this.urlRef.url + 'save/sales', payload);
   }
 
+  public getDdaDispensing(billId: number) {
+    return this.http.get(this.urlRef.url + 'get/ddadispensing/bybillid', { params: { billId: String(billId) } });
+  }
+
   public updateSales(payload) {
     return this.http.post(this.urlRef.url + 'update/sales', payload);
   }

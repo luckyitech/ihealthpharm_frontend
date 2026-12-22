@@ -371,6 +371,40 @@
         </div>
       </div>
 
+      <div class="border border-danger rounded p-3 mb-3" *ngIf="ddaItemNames as ddaItems" [formGroup]="ddaForm">
+        <h6 class="text-danger">DDA drug on this bill: {{ddaItems}}</h6>
+        <div class="form-group row mb-0">
+          <div class="col-sm-4">
+            <div class="form-group row mb-0">
+              <label for="ddaPatientName" class="col-sm-4 col-form-label px-0 text-right">Patient Name<span
+                  class="text-danger">*</span></label>
+              <div class="col-sm-8">
+                <input type="text" class="form-control" id="ddaPatientName" formControlName="patientName"
+                  maxlength="100" autocomplete="off" />
+              </div>
+            </div>
+          </div>
+          <div class="col-sm-4">
+            <div class="form-group row mb-0">
+              <label for="ddaDoctorName" class="col-sm-4 col-form-label px-0 text-right">Doctor's Name<span
+                  class="text-danger">*</span></label>
+              <div class="col-sm-8">
+                <input type="text" class="form-control" id="ddaDoctorName" formControlName="doctorName"
+                  maxlength="100" autocomplete="off" />
+              </div>
+            </div>
+          </div>
+          <div class="col-sm-4 pt-2">
+            <div class="custom-control custom-checkbox">
+              <input type="checkbox" class="custom-control-input" id="ddaPrescriptionReceived"
+                formControlName="prescriptionReceived" />
+              <label class="custom-control-label" for="ddaPrescriptionReceived">I have received the prescription and
+                will file it in the DDA file<span class="text-danger">*</span></label>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <h6 class="border border-primary p-2 mt-3 mb-4 bg-light text-white">
         Total Charges
       </h6>
